@@ -54,6 +54,10 @@
   {{ /partial:layout/container }}
 </footer>
 {{ partial:ui/gdpr }}
+{{# The contact page carries the notice within its contact details. #}}
+{{ unless template == 'contact' }}
+  {{ partial:ui/notice }}
+{{ /unless }}
 {{ vite src="resources/js/app.js" }}
 {{# {{ if is_fullpage }}
   {{ vite src="resources/js/observe.js" }}

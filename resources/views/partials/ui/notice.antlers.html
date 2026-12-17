@@ -1,0 +1,55 @@
+{{#
+  Temporary notice on reduced availability (Globals › Contact info › Temporary
+  notice). Without `inline` it is the closable box at the bottom of the page,
+  with `inline="true"` a line within the contact details.
+
+  The period is checked in the browser, in Zurich time: statically cached pages
+  then show and hide the notice on the right day without a cache clear. The box
+  shares its place with the cookie banner and waits until that is closed.
+#}}
+{{ if contact_info:notice_text }}
+  {{ if inline }}
+    <p
+      x-cloak
+      x-data="{ show: ((day, from, until) => (!from || day >= from) && (!until || day <= until))(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }), '{{ contact_info:notice_from | format('Y-m-d') }}', '{{ contact_info:notice_until | format('Y-m-d') }}') }"
+      x-show="show"
+      class="{{ class }}">
+      {{ if contact_info:notice_title }}<strong>{{ contact_info:notice_title | sanitize }}</strong><br>{{ /if }}
+      {{ contact_info:notice_text | sanitize | nl2br }}
+    </p>
+  {{ else }}
+    <aside
+      x-cloak
+      x-data="{
+        active: false,
+        consentOpen: false,
+        key: 'nightnurse_notice_{{ contact_info:notice_text | md5 }}',
+        init() {
+          const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+          const from = '{{ contact_info:notice_from | format('Y-m-d') }}';
+          const until = '{{ contact_info:notice_until | format('Y-m-d') }}';
+          if ((from && day < from) || (until && day > until)) return;
+          try { if (localStorage.getItem(this.key)) return; } catch (error) {}
+          const banner = document.querySelector('[data-consent-banner]');
+          if (banner) {
+            this.consentOpen = !banner.hidden || !!(window.NightnurseConsent && !window.NightnurseConsent.decided());
+            new MutationObserver(() => { this.consentOpen = !banner.hidden; }).observe(banner, { attributes: true, attributeFilter: ['hidden'] });
+          }
+          this.active = true;
+        },
+        close() {
+          this.active = false;
+          try { localStorage.setItem(this.key, '1'); } catch (error) {}
+        }
+      }"
+      x-show="active && !consentOpen"
+      aria-label="{{ 'Hinweis' | trans }}"
+      class="bg-black text-white fixed bottom-20 left-10 right-10 xs:left-20 xs:right-20 z-40 max-w-[460px] p-10 xs:p-15 lg:p-20 text-xs lg:text-sm">
+      {{ if contact_info:notice_title }}<p class="font-meta-medium">{{ contact_info:notice_title | sanitize }}</p>{{ /if }}
+      <p>{{ contact_info:notice_text | sanitize | nl2br }}</p>
+      <div class="flex justify-end mt-15">
+        <button type="button" x-on:click="close()" class="border border-white py-5 px-9 font-meta-medium text-[clamp(12px,3.33vw,16px)] leading-[20px]">{{ "Schliessen" | trans }}</button>
+      </div>
+    </aside>
+  {{ /if }}
+{{ /if }}

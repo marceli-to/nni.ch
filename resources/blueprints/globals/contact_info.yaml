@@ -76,3 +76,67 @@ tabs:
               replicator_preview: true
               hide_display: false
               localizable: false
+      -
+        display: 'Temporary notice'
+        instructions: 'A note on reduced availability, for example during the holidays. It appears as a small box at the bottom of every page, which visitors can close, and as a line on the contact page. Leave the text empty to show nothing.'
+        fields:
+          -
+            handle: notice_title
+            field:
+              input_type: text
+              antlers: false
+              type: text
+              display: 'Notice title'
+              icon: text
+              listable: hidden
+              instructions_position: above
+              visibility: visible
+              replicator_preview: true
+              hide_display: false
+              localizable: true
+          -
+            handle: notice_text
+            field:
+              antlers: false
+              type: textarea
+              display: 'Notice text'
+              instructions: 'Plain text. Changing it shows the notice again to visitors who closed the previous one.'
+              icon: textarea
+              listable: hidden
+              instructions_position: above
+              visibility: visible
+              replicator_preview: true
+              hide_display: false
+              localizable: true
+          -
+            handle: notice_from
+            field:
+              type: date
+              mode: single
+              inline: false
+              time_enabled: false
+              time_seconds_enabled: false
+              display: 'Show from'
+              instructions: 'First day the notice is shown. Leave empty to show it right away.'
+              width: 50
+              listable: hidden
+              instructions_position: above
+              visibility: visible
+              hide_display: false
+              localizable: false
+          -
+            handle: notice_until
+            field:
+              type: date
+              mode: single
+              inline: false
+              time_enabled: false
+              time_seconds_enabled: false
+              display: 'Show until'
+              instructions: 'Last day the notice is shown. Leave empty to show it until the text is removed.'
+              width: 50
+              listable: hidden
+              instructions_position: above
+              visibility: visible
+              hide_display: false
+              localizable: false
