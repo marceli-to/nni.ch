@@ -65,6 +65,20 @@ For code changes, update the local checkout first, test locally, commit and push
 deploy directly to production over SSH. Templates, blueprints, fieldsets, translations,
 configuration and compiled assets belong to this Git workflow, never to a direct upload.
 
+`master` holds only what may go live: a rollout pulls the whole branch, so everything
+committed there ships with the next deployment. Commit changes that can go live directly
+on `master`. Work that has to wait, such as a feature awaiting a decision or unfinished
+work, goes on a branch of its own and reaches `master` only when it is released. Push such
+a branch only when asked; this repository is public.
+
+Work on such a branch in the main checkout (`git switch`). A git worktree has no
+`content/`, `vendor/`, `node_modules/` or `.env`, and `nightnurse.test` serves the main
+checkout, so a worktree only suits changes that need no local preview.
+
+Because `public/build/` is versioned, branches that each carry a build conflict in
+`manifest.json` and the hashed bundles. After merging a branch into `master`, run
+`npm run build` once and commit that build.
+
 Git-ignored content is edited in the CMS or uploaded directly over SSH (`scp` with the
 deployment key): only the changed files, each to the same path below the server's project
 root. There are no upload packages and no FTP. `content/` belongs in the project root,
